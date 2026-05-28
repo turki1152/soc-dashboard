@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOC Dashboard — System Monitor</title>
+  <meta name="description" content="Personal Security Operations Center dashboard for real-time system, network, and security monitoring.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ╔═══ HEADER ═══════════════════════════════════════════════════════╗ -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 2L4 8v8c0 7.18 5.14 13.88 12 15.5C23.86 29.88 29 23.18 29 16V8L16 2z" fill="rgba(0,255,157,0.15)" stroke="#00ff9d" stroke-width="1.5"/>
+          <path d="M11 16l3.5 3.5L21 12" stroke="#00ff9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">SOC<span class="logo-accent">Dashboard</span></span>
+      </div>
+      <div class="live-badge">
+        <span class="pulse-dot"></span>
+        <span>LIVE</span>
+      </div>
+    </div>
+
+    <div class="header-chips">
+      <div class="chip" id="h-cpu">
+        <span class="chip-label">CPU</span>
+        <span class="chip-val" id="h-cpu-val">—</span>
+      </div>
+      <div class="chip" id="h-ram">
+        <span class="chip-label">RAM</span>
+        <span class="chip-val" id="h-ram-val">—</span>
+      </div>
+      <div class="chip" id="h-net">
+        <span class="chip-label">↓</span>
+        <span class="chip-val" id="h-dl-val">—</span>
+        <span class="chip-label" style="margin-left:6px">↑</span>
+        <span class="chip-val" id="h-ul-val">—</span>
+      </div>
+      <div class="chip">
+        <span class="chip-label">UP</span>
+        <span class="chip-val" id="h-uptime-val">—</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="clock" id="clock">00:00:00</div>
+    </div>
+  </header>
+
+  <!-- ╔═══ LAYOUT ════════════════════════════════════════════════════════╗ -->
+  <div class="layout">
+
+    <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+    <nav class="sidebar" id="sidebar">
+      <a class="nav-item active" data-tab="dashboard" href="#" id="nav-dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a class="nav-item" data-tab="system" href="#" id="nav-system">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20h8M12 18v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="nav-label">System</span>
+      </a>
+      <a class="nav-item" data-tab="network" href="#" id="nav-network">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h18M12 3c-2.5 2.5-4 5.5-4 9s1.5 6.5 4 9M12 3c2.5 2.5 4 5.5 4 9s-1.5 6.5-4 9" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span class="nav-label">Network</span>
+      </a>
+      <a class="nav-item" data-tab="security" href="#" id="nav-security">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5.5 3.5 10.7 8 12 4.5-1.3 8-6.5 8-12V6L12 2z" stroke="currentColor" stroke-width="1.5"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Security</span>
+        <span class="nav-badge" id="nav-security-badge" style="display:none">0</span>
+      </a>
+      <a class="nav-item" data-tab="processes" href="#" id="nav-processes">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="nav-label">Processes</span>
+      </a>
+      <a class="nav-item" data-tab="events" href="#" id="nav-events">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="currentColor" stroke-width="1.5"/><path d="M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="nav-label">Events</span>
+        <span class="nav-badge warn" id="nav-events-badge" style="display:none">0</span>
+      </a>
+      <a class="nav-item" data-tab="settings" href="#" id="nav-settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span class="nav-label">Settings</span>
+      </a>
+    </nav>
+
+    <!-- ── Main Content ──────────────────────────────────────────────────── -->
+    <main class="main" id="main-content">
+
+      <!-- ══ DASHBOARD TAB ══════════════════════════════════════════════════ -->
+      <section class="tab active" id="tab-dashboard">
+        <div class="tab-header">
+          <div>
+            <h1 class="tab-title">System Overview</h1>
+            <p class="tab-sub">Real-time monitoring · refreshes every second</p>
+          </div>
+        </div>
+        <div class="grid g12">
+
+          <!-- CPU Chart -->
+          <div class="card g8">
+            <div class="card-head">
+              <span class="card-title">CPU Usage</span>
+              <span class="badge green" id="d-cpu-pct">0%</span>
+            </div>
+            <div class="chart-wrap h180"><canvas id="chart-cpu-dash"></canvas></div>
+          </div>
+
+          <!-- RAM Donut -->
+          <div class="card g4">
+            <div class="card-head">
+              <span class="card-title">Memory</span>
+              <span class="badge cyan" id="d-ram-pct">0%</span>
+            </div>
+            <div class="donut-wrap">
+              <canvas id="chart-ram-dash"></canvas>
+              <div class="donut-center">
+                <div class="donut-val" id="d-ram-donut-pct">0%</div>
+                <div class="donut-lbl">used</div>
+              </div>
+            </div>
+            <div class="kv-list mt8">
+              <div class="kv"><span class="kv-k">Used</span><span class="kv-v mono" id="d-ram-used">—</span></div>
+              <div class="kv"><span class="kv-k">Free</span><span class="kv-v mono" id="d-ram-free">—</span></div>
+              <div class="kv"><span class="kv-k">Total</span><span class="kv-v mono" id="d-ram-total">—</span></div>
+            </div>
+          </div>
+
+          <!-- Net Chart -->
+          <div class="card g8">
+            <div class="card-head">
+              <span class="card-title">Network Speed</span>
+              <div class="legend-row">
+                <span class="leg green">↓ <span id="d-dl-val">—</span></span>
+                <span class="leg orange">↑ <span id="d-ul-val">—</span></span>
+              </div>
+            </div>
+            <div class="chart-wrap h180"><canvas id="chart-net-dash"></canvas></div>
+          </div>
+
+          <!-- Security Summary -->
+          <div class="card g4">
+            <div class="card-head"><span class="card-title">Security Status</span></div>
+            <div class="sec-summary-grid">
+              <div class="sec-metric">
+                <div class="sec-val" id="d-open-ports">—</div>
+                <div class="sec-lbl">Open Ports</div>
+              </div>
+              <div class="sec-metric">
+                <div class="sec-val warn" id="d-suspicious">—</div>
+                <div class="sec-lbl">Suspicious</div>
+              </div>
+              <div class="sec-metric">
+                <div class="sec-val" id="d-connections">—</div>
+                <div class="sec-lbl">Connections</div>
+              </div>
+              <div class="sec-metric">
+                <div class="sec-val danger" id="d-failed-logins">—</div>
+                <div class="sec-lbl">Failed Logins</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Disk Usage -->
+          <div class="card g4">
+            <div class="card-head"><span class="card-title">Disk Usage</span></div>
+            <div id="disk-bars-dash" class="disk-bars"></div>
+          </div>
+
+          <!-- Recent Events mini -->
+          <div class="card g8">
+            <div class="card-head">
+              <span class="card-title">Recent Events</span>
+              <span class="badge warn" id="d-event-badge" style="display:none">0</span>
+            </div>
+            <div class="mini-event-list" id="mini-event-list">
+              <div class="empty-state">No events logged yet</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══ SYSTEM TAB ═════════════════════════════════════════════════════ -->
+      <section class="tab" id="tab-system">
+        <div class="tab-header">
+          <div>
+            <h1 class="tab-title">System Health</h1>
+            <p class="tab-sub">Hardware diagnostics · CPU · RAM · Disk · Sensors</p>
+          </div>
+        </div>
+        <div class="grid g12">
+
+          <!-- Per-core CPU -->
+          <div class="card g12">
+            <div class="card-head">
+              <span class="card-title">CPU Core Breakdown</span>
+              <span class="card-hint mono" id="sys-freq">— GHz</span>
+            </div>
+            <div class="cores-grid" id="cores-grid"></div>
+          </div>
+
+          <!-- RAM details + chart -->
+          <div class="card g8">
+            <div class="card-head"><span class="card-title">Memory Details</span></div>
+            <div class="chart-wrap h140"><canvas id="chart-ram-sys"></canvas></div>
+            <div class="stats-2col mt12">
+              <div class="stat-pair"><span class="sp-k">Physical RAM</span><span class="sp-v mono" id="sys-ram-total">—</span></div>
+              <div class="stat-pair"><span class="sp-k">Used</span><span class="sp-v mono" id="sys-ram-used">—</span></div>
+              <div class="stat-pair"><span class="sp-k">Available</span><span class="sp-v mono" id="sys-ram-avail">—</span></div>
+              <div class="stat-pair"><span class="sp-k">Swap Used</span><span class="sp-v mono" id="sys-swap-used">—</span></div>
+            </div>
+          </div>
+
+          <!-- Uptime + Battery + Temps -->
+          <div class="card g4">
+            <div class="card-head"><span class="card-title">System Info</span></div>
+            <div class="kv-list">
+              <div class="kv"><span class="kv-k">Uptime</span><span class="kv-v mono" id="sys-uptime">—</span></div>
+              <div class="kv"><span class="kv-k">CPU Cores</span><span class="kv-v mono" id="sys-cores">—</span></div>
+            </div>
+
+            <div class="section-sep" id="battery-sep" style="display:none">Battery</div>
+            <div id="battery-section" style="display:none">
+              <div class="battery-bar-wrap">
+                <div class="battery-bar"><div class="battery-fill" id="battery-fill" style="width:0%"></div></div>
+                <span class="battery-pct mono" id="battery-pct">—</span>
+              </div>
+              <div class="kv mt4">
+                <span class="kv-k">Status</span>
+                <span class="kv-v" id="battery-status">—</span>
+              </div>
+              <div class="kv">
+                <span class="kv-k">Time left</span>
+                <span class="kv-v mono" id="battery-time">—</span>
+              </div>
+            </div>
+
+            <div class="section-sep" id="temp-sep" style="display:none">Temperatures</div>
+            <div id="temp-list"></div>
+            <div id="temp-none" class="empty-state small" style="display:none">Sensors not available on this platform</div>
+          </div>
+
+          <!-- Disk partitions -->
+          <div class="card g12">
+            <div class="card-head"><span class="card-title">Disk Partitions</span></div>
+            <div id="disk-partitions"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══ NETWORK TAB ════════════════════════════════════════════════════ -->
+      <section class="tab" id="tab-network">
+        <div class="tab-header">
+          <div>
+            <h1 class="tab-title">Network Monitor</h1>
+            <p class="tab-sub">Traffic analysis · connection tracking · interface info</p>
+          </div>
+        </div>
+        <div class="grid g12">
+
+          <!-- Speed chart full-width -->
+          <div class="card g12">
+            <div class="card-head">
+              <span class="card-title">Real-time Speed (60s window)</span>
+              <div class="legend-row">
+                <span class="leg green">↓ Download <span id="n-dl-cur">—</span></span>
+                <span class="leg orange">↑ Upload <span id="n-ul-cur">—</span></span>
+              </div>
+            </div>
+            <div class="chart-wrap h200"><canvas id="chart-net-sys"></canvas></div>
+          </div>
+
+          <!-- Stats -->
+          <div class="card g4">
+            <div class="card-head"><span class="card-title">Session Statistics</span></div>
+            <div class="kv-list">
+              <div class="kv"><span class="kv-k">Total Downloaded</span><span class="kv-v mono" id="n-total-dl">—</span></div>
+              <div class="kv"><span class="kv-k">Total Uploaded</span><span class="kv-v mono" id="n-total-ul">—</span></div>
+              <div class="kv"><span class="kv-k">Active Connections</span><span class="kv-v mono" id="n-conn-count">—</span></div>
+              <div class="kv"><span class="kv-k">Packets Sent</span><span class="kv-v mono" id="n-pkt-sent">—</span></div>
+              <div class="kv"><span class="kv-k">Packets Received</span><span class="kv-v mono" id="n-pkt-recv">—</span></div>
+            </div>
+          </div>
+
+          <!-- Interfaces -->
+          <div class="card g8">
+            <div class="card-head"><span class="card-title">Network Interfaces</span></div>
+            <div id="interfaces-list" class="iface-list"></div>
+          </div>
+
+          <!-- Connections table -->
+          <div class="card g12">
+            <div class="card-head">
+              <span class="card-title">Active Connections</span>
+              <input type="text" class="search-input" id="net-conn-search" placeholder="Filter by process or address…" oninput="filterNetConns()">
+            </div>
+            <div class="table-wrap">
+              <table class="tbl" id="net-conn-table">
+                <thead><tr>
+                  <th>PID</th><th>Process</th><th>Local</th><th>Remote</th><th>State</th><th>Type</th>
+                </tr></thead>
+                <tbody id="net-conn-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══ SECURITY TAB ═══════════════════════════════════════════════════ -->
+      <section class="tab" id="tab-security">
+        <div class="tab-header">
+          <div>
+            <h1 class="tab-title">Security Monitor</h1>
+            <p class="tab-sub">Threat detection · port scanning · access control</p>
+          </div>
+        </div>
+        <div class="grid g12">
+
+          <!-- Big metrics -->
+          <div class="card g3 metric-card danger-card">
+            <div class="big-metric danger" id="s-failed-logins">0</div>
+            <div class="big-metric-lbl">Failed Login Attempts</div>
+          </div>
+          <div class="card g3 metric-card">
+            <div class="big-metric" id="s-open-ports">0</div>
+            <div class="big-metric-lbl">Open Ports</div>
+          </div>
+          <div class="card g3 metric-card warn-card">
+            <div class="big-metric warn" id="s-suspicious">0</div>
+            <div class="big-metric-lbl">Suspicious Ports</div>
+          </div>
+          <div class="card g3 metric-card">
+            <div class="big-metric" id="s-usb-count">0</div>
+            <div class="big-metric-lbl">USB Devices</div>
+          </div>
+
+          <!-- Open Ports -->
+          <div class="card g8">
+            <div class="card-head">
+              <span class="card-title">Listening Ports</span>
+              <span class="card-hint"><span class="dot green"></span> whitelisted &nbsp; <span class="dot red"></span> suspicious</span>
+            </div>
+            <div class="ports-grid" id="ports-grid"></div>
+          </div>
+
+          <!-- USB Devices -->
+          <div class="card g4">
+            <div class="card-head"><span class="card-title">USB Devices</span></div>
+            <div id="usb-list" class="usb-list">
+              <div class="empty-state">Scanning…</div>
+            </div>
+          </div>
+
+          <!-- Connections with filter -->
+          <div class="card g12">
+            <div class="card-head">
+              <span class="card-title">Network Connections</span>
+              <div class="filter-row" id="sec-conn-filters">
+                <button class="fbtn active" data-cf="all">All</button>
+                <button class="fbtn" data-cf="ESTABLISHED">Established</button>
+                <button class="fbtn" data-cf="LISTEN">Listening</button>
+                <button class="fbtn danger" data-cf="suspicious">Suspicious</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl" id="sec-conn-table">
+                <thead><tr>
+                  <th>Flag</th><th>Process</th><th>PID</th><th>Local</th><th>Remote</th><th>State</th><th>Type</th>
+                </tr></thead>
+                <tbody id="sec-conn-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══ PROCESSES TAB ══════════════════════════════════════════════════ -->
+      <section class="tab" id="tab-processes">
+        <div class="tab-header">
+          <div>
+            <h1 class="tab-title">Process Manager</h1>
+            <p class="tab-sub">Monitor and terminate running processes</p>
+          </div>
+        </div>
+        <div class="grid g12">
+          <div class="card g12">
+            <div class="card-head">
+              <span class="card-title">Running Processes</span>
+              <div class="toolbar">
+                <input type="text" class="search-input" id="proc-search" placeholder="Search name or PID…" oninput="renderProcesses()">
+                <select class="sort-sel" id="proc-sort" onchange="renderProcesses()">
+                  <option value="cpu">Sort: CPU %</option>
+                  <option value="ram">Sort: RAM %</option>
+                  <option value="name">Sort: Name</option>
+                  <option value="pid">Sort: PID</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl" id="proc-table">
+                <thead><tr>
+                  <th>PID</th><th>Name</th><th>CPU %</th><th>RAM %</th><th>Status</th><th>User</th><th>Action</th>
+                </tr></thead>
+                <tbody id="proc-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ EVENTS TAB ═════════════════════════════════════════════════════ -->
+      <section class="tab" id="tab-events">
+        <div class="tab-header">
+          <div>
+            <h1 class="tab-title">Event Log</h1>
+            <p class="tab-sub">Security and system event history</p>
+          </div>
+        </div>
+        <div class="grid g12">
+          <div class="card g12">
+            <div class="card-head">
+              <div class="filter-row" id="ev-filters">
+                <button class="fbtn active" data-ef="all">All</button>
+                <button class="fbtn info" data-ef="INFO">INFO</button>
+                <button class="fbtn warn" data-ef="WARNING">WARNING</button>
+                <button class="fbtn danger" data-ef="CRITICAL">CRITICAL</button>
+              </div>
+              <div class="toolbar">
+                <label class="toggle-lbl">
+                  <input type="checkbox" id="auto-scroll-chk" checked>
+                  <span>Auto-scroll</span>
+                </label>
+                <button class="btn-export" id="export-btn" onclick="exportCSV()">
+                  <svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="M10 2v10M6 8l4 4 4-4M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Export CSV
+                </button>
+              </div>
+            </div>
+            <div class="event-log" id="event-log">
+              <div class="empty-state">No events logged yet</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ SETTINGS TAB ═══════════════════════════════════════════════════ -->
+      <section class="tab" id="tab-settings">
+        <div class="tab-header">
+          <div>
+            <h1 class="tab-title">Configuration</h1>
+            <p class="tab-sub">Customize thresholds · manage port whitelist</p>
+          </div>
+        </div>
+        <div class="grid g12">
+
+          <!-- Safe Ports -->
+          <div class="card g8">
+            <div class="card-head"><span class="card-title">Safe Ports Whitelist</span></div>
+            <p class="card-desc">Ports listed here will <strong>not</strong> trigger security alerts. Click any tag to remove it.</p>
+            <div class="tag-wrap" id="port-tags"></div>
+            <div class="add-port-row">
+              <input type="number" id="new-port-inp" class="port-inp" placeholder="Port number (1–65535)" min="1" max="65535"
+                onkeydown="if(event.key==='Enter') addPort()">
+              <button class="btn-add" onclick="addPort()">+ Add Port</button>
+            </div>
+          </div>
+
+          <!-- Alert Thresholds -->
+          <div class="card g4">
+            <div class="card-head"><span class="card-title">Alert Thresholds</span></div>
+            <div class="threshold-row">
+              <div class="thr-label">
+                <span>CPU Alert</span>
+                <span class="thr-val mono" id="thr-cpu-lbl">90%</span>
+              </div>
+              <input type="range" class="slider" id="thr-cpu" min="50" max="100" value="90"
+                oninput="document.getElementById('thr-cpu-lbl').textContent=this.value+'%'">
+            </div>
+            <div class="threshold-row">
+              <div class="thr-label">
+                <span>RAM Alert</span>
+                <span class="thr-val mono" id="thr-ram-lbl">85%</span>
+              </div>
+              <input type="range" class="slider" id="thr-ram" min="50" max="100" value="85"
+                oninput="document.getElementById('thr-ram-lbl').textContent=this.value+'%'">
+            </div>
+            <button class="btn-save" id="save-btn" onclick="saveSettings()">Save Settings</button>
+            <div class="save-msg" id="save-msg"></div>
+          </div>
+
+        </div>
+      </section>
+
+    </main><!-- /.main -->
+  </div><!-- /.layout -->
+
+  <!-- ╔═══ AI CHAT PANEL ════════════════════════════════════════════════════════╗ -->
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-panel-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2C9.5 2 7.5 3.5 7 5.5C4.5 6 3 8 3 10c0 1.5.7 2.8 1.8 3.7L4 17l3.5-1.5C8.6 16 10.3 16.5 12 16.5c4 0 7-2.7 7-6s-3-8.5-7-8.5z" stroke="#00ff9d" stroke-width="1.5"/>
+          <circle cx="9" cy="10" r="1" fill="#00ff9d"/>
+          <circle cx="12" cy="10" r="1" fill="#00ff9d"/>
+          <circle cx="15" cy="10" r="1" fill="#00ff9d"/>
+        </svg>
+        <span>AI System Analyst</span>
+        <span class="ai-status-dot" id="ai-status-dot"></span>
+      </div>
+      <div class="ai-panel-controls">
+        <select id="ai-model-sel" class="ai-model-sel">
+          <option value="">Loading models...</option>
+        </select>
+        <button class="ai-close" onclick="toggleAIChat()" title="Close">×</button>
+      </div>
+    </div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-welcome">
+        <div class="ai-welcome-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="ai-welcome-title">Ask me about your system</div>
+        <div class="ai-welcome-sub">I have live access to CPU, RAM, disk, network, security, and process data. Just ask.</div>
+        <div class="ai-suggestions">
+          <button class="ai-sug" onclick="askSuggestion(this)">What's using the most CPU?</button>
+          <button class="ai-sug" onclick="askSuggestion(this)">Is my disk space healthy?</button>
+          <button class="ai-sug" onclick="askSuggestion(this)">Any security concerns?</button>
+          <button class="ai-sug" onclick="askSuggestion(this)">How is RAM doing?</button>
+        </div>
+      </div>
+    </div>
+    <div class="ai-input-area">
+      <div class="ai-input-row">
+        <input type="text" id="ai-input" class="ai-input" placeholder="Ask anything about your system..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAIMessage()}">
+        <button class="ai-send" id="ai-send-btn" onclick="sendAIMessage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="ai-input-hint">Live data is automatically sent with every message</div>
+    </div>
+  </div>
+
+  <!-- AI floating action button -->
+  <button class="ai-fab" id="ai-fab" onclick="toggleAIChat()" title="AI System Analyst">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2C9.5 2 7.5 3.5 7 5.5C4.5 6 3 8 3 10c0 1.5.7 2.8 1.8 3.7L4 17l3.5-1.5C8.6 16 10.3 16.5 12 16.5c4 0 7-2.7 7-6s-3-8.5-7-8.5z" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="9" cy="10" r="1" fill="currentColor"/>
+      <circle cx="12" cy="10" r="1" fill="currentColor"/>
+      <circle cx="15" cy="10" r="1" fill="currentColor"/>
+    </svg>
+    <span>AI</span>
+  </button>
+
+  <!-- ╔═══ KILL MODAL ════════════════════════════════════════════════════╗ -->
+  <div class="modal-overlay" id="kill-overlay" style="display:none" onclick="if(event.target===this) closeKillModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="kill-modal-title">
+      <div class="modal-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff3b5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <h3 id="kill-modal-title">Terminate Process?</h3>
+      <p id="kill-modal-msg">Are you sure you want to terminate this process?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeKillModal()">Cancel</button>
+        <button class="btn-kill" id="confirm-kill-btn" onclick="confirmKill()">Kill Process</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔═══ TOAST CONTAINER ══════════════════════════════════════════════╗ -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- ╔═══ SCRIPTS ═══════════════════════════════════════════════════════╗ -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
